@@ -1,0 +1,31 @@
+<?php
+include 'database/db.php';
+
+try {
+    $stmt = $pdo->query("
+        SELECT movies.*, watchlist.id as watchlist_id 
+        FROM watchlist 
+        JOIN movies ON watchlist.movie_id = movies.id 
+        ORDER BY watchlist.added_date DESC
+    ");
+    $movies = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
+    if (empty($movies)) {
+        echo "<p>Your watchlist is empty. Add some movies!</p>";
+    } else {
+        foreach ($movies as $movie) {
+            $poster = ($movie['poster_url'] != 'N/A') ? $movie['poster_url'] : 'https://via.placeholder.com/300x450/333/fff?text=No+Poster';
+            echo "
+            <div class='movie-card'>
+                <img src='{$poster}' alt='{$movie['title']}'>
+                <div class='movie-title'>{$movie['title']}</div>
+                <div class='movie-year'>{$movie['year']}</div>
+                <button class='remove-watchlist' data-id='{$movie['watchlist_id']}'>Remove</button>
+            </div>
+            ";
+        }
+    }
+} catch(PDOException $e) {
+    echo "<p>Error loading watchlist</p>";
+}
+?>

@@ -1,4 +1,6 @@
 $(document).ready(function() {
+    loadWatchlist();
+
     $('#searchForm').submit(function(e) {
         e.preventDefault();
         const searchTerm = $('#searchInput').val().trim();
@@ -23,7 +25,6 @@ $(document).ready(function() {
         });
     });
     
-    // add to watchlist
     $(document).on('click', '.add-watchlist', function() {
         const button = $(this);
         const card = button.closest('.movie-card');
@@ -46,6 +47,7 @@ $(document).ready(function() {
                 console.log('Response:', response);
                 if (response.success) {
                     button.text('Added!').prop('disabled', true);
+                    loadWatchlist(); //refresh
                 } else {
                     alert('Error: ' + response.error);
                 }
@@ -56,4 +58,33 @@ $(document).ready(function() {
             }
         });
     });
+    
+    $(document).on('click', '.remove-watchlist', function() {
+        const button = $(this);
+        const watchlistId = button.data('id');
+        
+        $.ajax({
+            url: 'remove.php',
+            type: 'POST',
+            data: { id: watchlistId },
+            success: function() {
+                button.closest('.movie-card').remove();
+                // If no movies left, show message
+                if ($('#watchlistContainer .movie-card').length === 0) {
+                    $('#watchlistContainer').html('<p>Your watchlist is empty. Add some movies!</p>');
+                }
+            }
+        });
+    });
 });
+
+
+function loadWatchlist() {
+    $.ajax({
+        url: 'load_list.php',
+        type: 'GET',
+        success: function(data) {
+            $('#watchlistContainer').html('<div class="movie-grid">' + data + '</div>');
+        }
+    });
+}

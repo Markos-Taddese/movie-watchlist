@@ -9,7 +9,7 @@ $year = $_POST['year'];
 $poster = $_POST['poster'];
 
 try {
-    // insert or ignore movie
+
     $stmt = $pdo->prepare("INSERT IGNORE INTO movies (imdb_id, title, year, poster_url) VALUES (?, ?, ?, ?)");
     $stmt->execute([$imdb_id, $title, $year, $poster]);
     

@@ -31,9 +31,21 @@
                 <p> watchlist </p>
             </div>
         </div>
+        <div class="filter-section">
+    <h4>Filter Watchlist:</h4>
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="watchlist">To Watch</button>
+    <button class="filter-btn" data-filter="watched">Watched</button>
+    
+</div>
     </div>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="js/script.js"></script>
+    <script>
+$(document).ready(function() {
+    // dynammcally load script after the page is is ready
+    $.getScript('js/script.js');
+});
+</script>
 </body>
 </html>

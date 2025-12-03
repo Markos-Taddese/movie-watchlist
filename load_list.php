@@ -1,13 +1,25 @@
 <?php
 include 'database/db.php';
+$filter = $_GET['filter'] ?? 'all';
+
+$sql = "SELECT movies.*, watchlist.id as watchlist_id, watchlist.status 
+        FROM watchlist 
+        JOIN movies ON watchlist.movie_id = movies.id";
+
+if ($filter != 'all') {
+    $sql .= " WHERE watchlist.status = ?";
+}
+
+$sql .= " ORDER BY watchlist.added_date DESC";
 
 try {
-    $stmt = $pdo->query("
-        SELECT movies.*, watchlist.id as watchlist_id 
-        FROM watchlist 
-        JOIN movies ON watchlist.movie_id = movies.id 
-        ORDER BY watchlist.added_date DESC
-    ");
+    $stmt = $pdo->prepare($sql);
+    if ($filter != 'all') {
+        $stmt->execute([$filter]);
+    } else {
+        $stmt->execute();
+    }
+    
     $movies = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
     if (empty($movies)) {
@@ -20,6 +32,9 @@ try {
                 <img src='{$poster}' alt='{$movie['title']}'>
                 <div class='movie-title'>{$movie['title']}</div>
                 <div class='movie-year'>{$movie['year']}</div>
+                <button class='mark-watched' data-id='{$movie['watchlist_id']}'>
+                    " . ($movie['status'] == 'watched' ? '✓ Watched' : 'Mark as Watched') . "
+                </button>
                 <button class='remove-watchlist' data-id='{$movie['watchlist_id']}'>Remove</button>
             </div>
             ";

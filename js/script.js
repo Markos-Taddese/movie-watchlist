@@ -1,6 +1,8 @@
 $(document).ready(function() {
+    // initial load
     loadWatchlist();
 
+    // Search form
     $('#searchForm').submit(function(e) {
         e.preventDefault();
         const searchTerm = $('#searchInput').val().trim();
@@ -18,13 +20,11 @@ $(document).ready(function() {
             data: { search: searchTerm },
             success: function(data) {
                 $('#searchResults').html('<div class="movie-grid">' + data + '</div>');
-            },
-            error: function() {
-                $('#searchResults').html('<p>Error searching movies. Please try again.</p>');
             }
         });
     });
     
+    // Add to watchlist
     $(document).on('click', '.add-watchlist', function() {
         const button = $(this);
         const card = button.closest('.movie-card');
@@ -37,28 +37,17 @@ $(document).ready(function() {
             url: 'save_movie.php',
             type: 'POST',
             dataType: 'json',
-            data: {
-                imdb_id: imdbId,
-                title: title, 
-                year: year,
-                poster: poster
-            },
+            data: { imdb_id: imdbId, title: title, year: year, poster: poster },
             success: function(response) {
-                console.log('Response:', response);
                 if (response.success) {
                     button.text('Added!').prop('disabled', true);
-                    loadWatchlist(); //refresh
-                } else {
-                    alert('Error: ' + response.error);
+                    loadWatchlist();
                 }
-            },
-            error: function(xhr, status, error) {
-                console.log('AJAX Error:', error);
-                alert('Network error saving movie');
             }
         });
     });
     
+    // Remove from watchlist
     $(document).on('click', '.remove-watchlist', function() {
         const button = $(this);
         const watchlistId = button.data('id');
@@ -69,20 +58,45 @@ $(document).ready(function() {
             data: { id: watchlistId },
             success: function() {
                 button.closest('.movie-card').remove();
-                // If no movies left, show message
                 if ($('#watchlistContainer .movie-card').length === 0) {
-                    $('#watchlistContainer').html('<p>Your watchlist is empty. Add some movies!</p>');
+                    $('#watchlistContainer').html('<p>Your watchlist is empty</p>');
                 }
+            }
+        });
+    });
+    
+    // Filter buttons
+    $(document).on('click', '.filter-btn', function() {
+        $('.filter-btn').removeClass('active');
+        $(this).addClass('active');
+        const filter = $(this).data('filter');
+        loadWatchlist(filter);
+    });
+    
+    // watched, mark
+    $(document).on('click', '.mark-watched', function() {
+        const button = $(this);
+        const watchlistId = button.data('id');
+        const newStatus = button.text().includes('✓') ? 'watchlist' : 'watched';
+        
+        $.ajax({
+            url: 'update_status.php',
+            type: 'POST',
+            data: { id: watchlistId, status: newStatus },
+            success: function() {
+                const filter = $('.filter-btn.active').data('filter');
+                loadWatchlist(filter);
             }
         });
     });
 });
 
-
-function loadWatchlist() {
+// load watchlist function (outside document.ready)
+function loadWatchlist(filter = 'all') {
     $.ajax({
         url: 'load_list.php',
         type: 'GET',
+        data: { filter: filter },
         success: function(data) {
             $('#watchlistContainer').html('<div class="movie-grid">' + data + '</div>');
         }
